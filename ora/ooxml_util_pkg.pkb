@@ -10,6 +10,9 @@ as
   Who     Date        Description
   ------  ----------  --------------------------------
   MBR     25.01.2011  Created
+  MBR     11.07.2011  Added Powerpoint-specific features
+  JMW     31.03.2017  Added a 'state' attribute to t_xlsx_sheet_properties
+  JMW     06.11.2025  Added get_xlsx_cell_range function
  
   */
   
@@ -377,6 +380,44 @@ begin
     return l_returnvalue;
 
 end get_xlsx_column_ref;
+
+
+function get_xlsx_cell_range( p_from_row_number in pls_integer,
+                              p_to_row_number in pls_integer,
+                              p_from_column_number in pls_integer,
+                              p_to_column_number in pls_integer ) return t_str_array
+as
+    l_range_index      pls_integer;
+    l_rows_index       pls_integer;
+    l_columns_index    pls_integer;
+    l_returnvalue      t_str_array := t_str_array();
+begin
+
+    /*
+
+    Purpose:      get an array of cell addresses using a range of rows and a range of columns
+
+    Remarks:      
+
+    Who     Date        Description
+    ------  ----------  --------------------------------
+    JMW     06.11.2025  Created
+
+    */
+
+    l_returnvalue.extend( ( p_to_row_number - p_from_row_number + 1 ) * ( p_to_column_number - p_from_column_number + 1 ) );
+    
+    l_range_index := 1;
+    for l_rows_index in p_from_row_number..p_to_row_number loop
+        for l_columns_index in p_from_column_number..p_to_column_number loop
+            l_returnvalue( l_range_index ) := get_xlsx_column_ref( l_columns_index ) || l_rows_index;
+            l_range_index := l_range_index + 1;
+        end loop;
+    end loop;
+
+    return l_returnvalue;
+
+end get_xlsx_cell_range;
 
 
 function get_worksheet_file_name (p_xlsx in blob,
